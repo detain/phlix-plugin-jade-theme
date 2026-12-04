@@ -23,6 +23,28 @@ A deep emerald UI theme for Phlix with luminous jade accent tones.
 | **Border Subtle** | `#141e1a` | Subtle divider lines |
 | **Border Strong** | `#2d4238` | Emphasized borders |
 
+### Boundary contrast posture [S-themes-22]
+
+Measured against the seven graded surfaces
+`tests/TokenContrastTest.php` grades (the elevation stack, both composited
+glass layers, and the input fill), the graded boundary tiers are
+`--border` `#1e2e28` at 1.06..1.40:1 and `--border-strong` `#2d4238` at 1.39..1.85:1;
+`--border-subtle` `#141e1a` is inner-separator decoration, pinned only by
+the luminance-ramp law. These are decorative hairlines — below WCAG
+1.4.11's 3:1 non-text floor on every ground — and deliberately so until
+the owner rules on a boundary lift; no shipped hex moves here.
+
+Where the host paints it: phlix-ui sets `var(--border)` panel and control
+rules and `var(--border-strong)` card and menu outlines (77
+`var(--border-strong)` seats across 55 files, e.g. `MediaCard.vue`,
+`UserMenu.vue`, `AuthCard.vue`), while its static contrast lock
+`src/tokens/contrast.test.ts` designates `--border*` decorative and grades
+no boundary ratio. The theme-side twin carries the duty: every sub-floor
+pair is pinned as measured `BOUNDARY_DEBT`, and a `--border-strong` lift
+that clears 3:1 reddens that debt law, forcing each row's retirement into
+positive law. The luminance ramp subtle < border < strong stays strict
+either way.
+
 ### Atmosphere Effects
 
 | Token | Value | Usage |
