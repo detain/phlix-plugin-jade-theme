@@ -102,7 +102,7 @@ final class TokenContrastTest extends TestCase
      * @var array<string, int>
      */
     private const TOKEN_COUNTS = [
-        'jade' => 30,
+        'jade' => 32,
     ];
 
     /**
@@ -523,6 +523,156 @@ final class TokenContrastTest extends TestCase
                 );
             }
         }
+    }
+
+    /** Roles the N1 separation criteria sweep, per themes-032. */
+    private const STATUS_SEPARATION_ROLES = ['--success', '--warning', '--error'];
+
+    /** Roles the ground/chip AA sweep covers — all four status inks. */
+    private const STATUS_READABILITY_ROLES = ['--success', '--warning', '--error', '--info'];
+
+    /**
+     * Midnight's status inks — the values a theme inherits when it ships no
+     * override. Snapshot of phlix-tokens/src/css/colors.css, midnight block
+     * (lines 201-204 as vendored 2026-12-10). Like the boundary twin's
+     * STATED_NOT_PINNED carve-out this constant is stated-not-pinned: if the
+     * base ever re-inks a role, this copy must be re-derived and the palette
+     * re-decided — the law below fails loudly on inherited values it never
+     * sanctioned, so the snapshot can never silently paper over drift.
+     */
+    private const INHERITED_MIDNIGHT_STATUS = [
+        '--success' => '#61c073',
+        '--warning' => '#e8a33d',
+        '--error' => '#ef5e57',
+        '--info' => '#5aa9d6',
+    ];
+
+    /** Midnight's status chip tints — same snapshot, same drift duty. */
+    private const INHERITED_MIDNIGHT_STATUS_BG = [
+        '--success-bg' => 'rgba(97, 192, 115, 0.16)',
+        '--warning-bg' => 'rgba(232, 163, 61, 0.16)',
+        '--error-bg' => 'rgba(239, 94, 87, 0.16)',
+        '--info-bg' => 'rgba(90, 169, 214, 0.16)',
+    ];
+
+    /**
+     * S-themes-23 (finding themes-032): the N1 collision law generalized from
+     * --success to every status ink this theme's identity can collide with.
+     *
+     * The success fix proved the class: a status ink at near-equal luminance
+     * AND near-equal hue of --accent reads as an accent chip. Jade's own
+     * criterion — pair contrast >= 1.15 and hue separation >= 15 degrees, the
+     * success exemplar passing at 1.168:1 / 21.3° — is applied to
+     * --success/--warning/--error, the warm/green families the theme accent
+     * rotates through. --info is exempt from the separation axes by measured
+     * construction: its 201.8° sky hue sits 61.8° from even jade's green
+     * accent and 158-174° from the warm accents of this theme family, so an
+     * equal-luminance/same-hue collision is impossible; it is still swept for
+     * ground/chip readability like every other role.
+     *
+     * Roles jade does not ship are checked against the inherited midnight
+     * snapshot above, so the law binds the whole status ramp, not just the
+     * overrides.
+     */
+    #[Test]
+    public function testStatusInksStayDistinguishableFromTheAccentAndMeetAaOnTheirGrounds(): void
+    {
+        foreach ($this->themeTokens() as $tokens) {
+            $accent = $tokens['--accent'];
+            $accentHue = $this->hue($accent);
+
+            foreach (self::STATUS_SEPARATION_ROLES as $role) {
+                $ink = $tokens[$role] ?? self::INHERITED_MIDNIGHT_STATUS[$role];
+
+                $pairRatio = $this->contrastRatio($ink, $accent);
+                $this->assertGreaterThanOrEqual(
+                    self::SUCCESS_ACCENT_MIN_RATIO,
+                    $pairRatio,
+                    sprintf(
+                        '%s %s vs --accent %s is %.3f:1 — status reads as an accent chip'
+                        . ' below the %.2f:1 separation floor (themes-032: the un-cured'
+                        . ' #e8a33d sat at 1.014:1)',
+                        $role,
+                        $ink,
+                        $accent,
+                        $pairRatio,
+                        self::SUCCESS_ACCENT_MIN_RATIO
+                    )
+                );
+
+                $hueGap = $this->circularHueGap($this->hue($ink), $accentHue);
+                $this->assertGreaterThanOrEqual(
+                    self::SUCCESS_ACCENT_MIN_HUE_DEG,
+                    $hueGap,
+                    sprintf(
+                        '%s %s sits %.1f degrees from --accent %s — below the %.0f deg hue'
+                        . ' separation floor; the raw-difference law would inflate'
+                        . ' wrap-around pairs, the circular gap cannot',
+                        $role,
+                        $ink,
+                        $hueGap,
+                        $accent,
+                        self::SUCCESS_ACCENT_MIN_HUE_DEG
+                    )
+                );
+            }
+
+            foreach (self::STATUS_READABILITY_ROLES as $role) {
+                $ink = $tokens[$role] ?? self::INHERITED_MIDNIGHT_STATUS[$role];
+
+                foreach ($this->grounds($tokens) as $name => $ground) {
+                    $ratio = $this->contrastRatio($ink, $ground);
+                    $this->assertGreaterThanOrEqual(
+                        self::AA_TEXT_RATIO,
+                        $ratio,
+                        sprintf(
+                            '%s %s on %s (%s) is %.2f:1 — below the 4.5:1 AA floor',
+                            $role,
+                            $ink,
+                            $name,
+                            $ground,
+                            $ratio
+                        )
+                    );
+                }
+
+                $chipTint = $tokens[$role . '-bg'] ?? self::INHERITED_MIDNIGHT_STATUS_BG[$role . '-bg'];
+                $chipAlpha = $this->parseRgba($chipTint);
+                foreach (['--bg', '--surface'] as $under) {
+                    $chip = $this->toHex($this->compositeOver($chipAlpha, $this->parseHex($tokens[$under])));
+                    $ratio = $this->contrastRatio($ink, $chip);
+                    $this->assertGreaterThanOrEqual(
+                        self::AA_TEXT_RATIO,
+                        $ratio,
+                        sprintf(
+                            '%s %s on the %s chip composited over %s (%s) is %.2f:1'
+                            . ' — below the 4.5:1 AA floor',
+                            $role,
+                            $ink,
+                            $chipTint,
+                            $under,
+                            $chip,
+                            $ratio
+                        )
+                    );
+                }
+            }
+        }
+    }
+
+    /**
+     * Shortest hue distance across the wheel: a raw difference inflates over
+     * the 0/360 seam (350° vs 10° are 20° apart, not 340°), so separation
+     * laws must measure circularly.
+     *
+     * @param float $first
+     * @param float $second
+     */
+    private function circularHueGap(float $first, float $second): float
+    {
+        $raw = abs($first - $second);
+
+        return min($raw, 360.0 - $raw);
     }
 
     /**

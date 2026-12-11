@@ -70,6 +70,8 @@ either way.
 |-------|-----------|-------|
 | **Success** | `#2fb98e` | Success status ink (badges, checkmarks, status text). Jade overrides the inherited midnight `#61c073`: against a green accent the base value sat 1.062:1 away from `--accent` — a success badge indistinguishable from an accent chip (accessibility review N1). `#2fb98e` holds AA ≥4.5:1 on every jade ground (6.05–8.03) while separating 1.168:1 / 21.3° hue from the accent; pinned by `TokenContrastTest` |
 | **Success Background** | `rgba(47, 185, 142, 0.16)` | Status-chip tint behind `--success` text, re-hued to match the override (base rgba sat warm against the cool text) |
+| **Warning** | `#e2911b` | Warning status ink. Jade overrides the inherited midnight `#e8a33d`: the amber sat Y=0.4369 against the accent's Y=0.4437 — a 1.014:1 luminance twin of `--accent`, the tightest pair in the status ramp (themes-032). `#e2911b` holds the amber hue (35.6°) and pulls darker, separating 1.190:1 from the accent while holding AA ≥4.5:1 on every jade ground (5.94–7.88); pinned by `TokenContrastTest` |
+| **Warning Background** | `rgba(226, 145, 27, 0.16)` | Status-chip tint behind `--warning` text, re-hued to match the override |
 
 ### Legacy Aliases
 

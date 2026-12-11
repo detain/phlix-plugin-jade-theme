@@ -19,12 +19,13 @@ use Psr\Container\ContainerInterface;
  * Phlix **Jade** theme plugin.
  *
  * A deep emerald palette with luminous jade accent tones. The theme extends
- * the built-in `midnight` base and layers a broad token override — 30 keys
+ * the built-in `midnight` base and layers a broad token override — 32 keys
  * across the accent ramp, status colors, surfaces, text tiers, borders,
  * atmosphere, and the legacy `--color-*` aliases — to achieve its distinctive
- * jewel-green appearance; among status colors only `--success` and
- * `--success-bg` are re-inked, while the error/warning/info roles stay
- * inherited from midnight.
+ * jewel-green appearance; among status colors `--success`/`--success-bg` and
+ * `--warning`/`--warning-bg` are re-inked off their midnight originals to
+ * clear jade's own N1 status-vs-accent separation floors (themes-032), while
+ * the error/info roles stay inherited from midnight.
  *
  * @package Phlix\Jade
  * @since 1.0.0
@@ -130,6 +131,28 @@ final class JadePlugin implements LifecycleInterface, ThemeSourceInterface
                     // base rgba(97, 192, 115, 0.16) would sit warm while
                     // the text over it reads cool.
                     '--success-bg' => 'rgba(47, 185, 142, 0.16)',
+
+                    // The same N1 collision class, second witness (themes-032):
+                    // the inherited --warning #e8a33d sat at Y=0.4369 against
+                    // Y(--accent #50c878)=0.4437 — a 1.014:1 pair, the tightest
+                    // luminance twin in the status ramp (the hue axis was never
+                    // its problem: 104.2° apart). Amber is jade's third warm
+                    // neighbour, so the role is re-inked inside its own hue
+                    // family: #e2911b holds the amber hue (35.6° vs 35.8°) and
+                    // pulls darker, exactly the success move — Y=0.3650
+                    // (ΔY −0.072), pair contrast with --accent 1.190:1, past the
+                    // 1.165:1 margin-law target (floor + 10% of the closed
+                    // delta). AA >= 4.5 on every ground:
+                    //   on --bg 7.88, --surface 7.41, --surface-2 6.80,
+                    //   --surface-3 5.94; over its own --warning-bg chip
+                    //   (0.16 alpha): 6.38 on --bg, 5.83 on --surface. Pinned
+                    // by TokenContrastTest::testStatusInksStayDistinguishable-
+                    // FromTheAccentAndMeetAaOnTheirGrounds [S-themes-23].
+                    '--warning' => '#e2911b',
+                    // Chip tint re-hued to match its ink, the success pair's
+                    // convention — the inherited rgba(232, 163, 61, 0.16) would
+                    // sit lighter and warmer than the text it carries.
+                    '--warning-bg' => 'rgba(226, 145, 27, 0.16)',
 
                     // Background + elevation stack.
                     '--bg' => '#050a07',

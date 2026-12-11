@@ -7,6 +7,25 @@ sample theme is the reference holder of this history surface — so every later
 change in this repo has a readable home beyond the git log.
 
 ## [Unreleased]
+### S-themes-23 — Status-vs-accent parity law; --warning re-ink (2026-12-10)
+
+Finding phlix-themes-032 (owner ruling: cure the values). Jade's own N1
+criterion is generalized into a new TokenContrastTest law,
+testStatusInksStayDistinguishableFromTheAccentAndMeetAaOnTheirGrounds:
+--success/--warning/--error must each clear --accent on BOTH axes (pair
+>= 1.15:1, circular hue gap >= 15°) and reach AA >= 4.5:1 on all seven
+grounds plus their composited status chips; --info is swept for
+readability only (its 61.8-174° hue position cannot form the
+equal-luminance same-hue collision; figures in the register). The
+inherited midnight amber #e8a33d measured 1.014:1 against --accent
+#50c878 — a luminance twin (red-first gate log). The theme now ships
+--warning #e2911b with a paired --warning-bg rgba(226, 145, 27, 0.16):
+hue held (35.8° to 35.6°), pulled darker to Y=0.3650 — 1.190:1 against
+the accent, past the 1.165:1 margin-law target; AA 5.94-7.88 on the
+grounds, 6.38/5.83 on the chip over --bg/--surface. Shipped payload
+30 to 32 tokens; TOKEN_COUNTS re-pinned from measured red. The protected
+--success overrides are untouched.
+
 ### S-themes-19 — Dead-alias law, README palette drift guard, lifecycle standard (2026-12-10)
 
 Family test laws ported per S-themes-19. (1) Dead colour-alias law — shipped
