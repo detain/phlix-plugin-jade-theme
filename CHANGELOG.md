@@ -7,6 +7,31 @@ sample theme is the reference holder of this history surface — so every later
 change in this repo has a readable home beyond the git log.
 
 ## [Unreleased]
+### S-themes-005 — Palette cure: --text-subtle lift, --accent-text separation, surface-3 exclusion retired (2026-12-23)
+
+Findings phlix-themes-005/008/026 (owner ruling: cure the values). Three
+token moves, all re-measured in-commit against the seven graded grounds:
+(1) `--text-subtle` #708a7c → #7d978a — the retired hex sat 4.02:1 on
+`--surface-3`, below the 4.5:1 AA floor and carved out as stated-not-pinned;
+the lift measures 4.77:1 there and ≥5.95:1 on every other ground, so the
+`--text-subtle` on `--surface-3` exclusion row is deleted and the plain AA
+law binds it. (2) `--text-faint` #6a8473 → #708a7c (it inherits the retired
+subtle hex): 4.60:1 on `--surface-2` — the PAINTED command-palette
+placeholder seat, formerly carried knowingly sub-AA at 4.23 — clears AA, so
+that carve-out retires too; the only remaining exclusion is faint on
+`--surface-3` (4.02:1), a ground the ui does not paint faint ink on. The
+faint < subtle ramp stays strict (Y 0.2308 vs 0.2833): the cure lifts, it
+does not flatten. (3) `--accent-text` #e8fff0 → #84e8a0 — the near-white sat
+1.069:1 from `--text` with a Viénot-deuteranopia CIE76 deltaE of 2.19: for a
+deuteranope the accent ink WAS the body ink (WCAG 1.4.1's colour-only cue).
+`#84e8a0` measures deltaE 24.43 against `--text` — past the new stated bar
+of 20, pinned by `TokenContrastTest::`
+`testAccentTextStaysSeparableFromBodyTextUnderDeuteranopia` — while holding
+AA ≥4.5:1 on every ground (10.04:1 on the tightest, `--surface-3`). The
+README's falsified "`--surface-3` carries no subtle text" claim is corrected
+and the faint/subtle/accent-text rows re-documented. Shipped payload stays
+32 tokens; `STATED_NOT_PINNED` re-measured from red.
+
 ### S-themes-23 — Status-vs-accent parity law; --warning re-ink (2026-12-10)
 
 Finding phlix-themes-032 (owner ruling: cure the values). Jade's own N1

@@ -26,23 +26,30 @@ use RuntimeException;
  *
  *  - `--accent-text` is the accent color AS foreground text/icon — it must
  *    reach AA (>= 4.5:1) on every ground. The ink-on-fill role is
- *    `--text-on-accent`, pinned against `--accent`.
+ *    `--text-on-accent`, pinned against `--accent`. It must also stay
+ *    perceptually SEPARABLE from `--text`: luminance contrast alone cannot
+ *    carry the difference (the retired #e8fff0 sat 1.069:1 from --text and
+ *    2.19 deutan-simulated deltaE away — WCAG 1.4.1's colour-only cue in
+ *    measured form), so the pair is bound by a deuteranopia CIE76 deltaE
+ *    bar [S-themes-005].
  *  - `--text-subtle` carries form placeholders and hints (ui Input.vue
  *    `::placeholder`, Combobox, CommandPalette, labels/metadata) — body-text
- *    tier, so it must reach AA (>= 4.5:1) on every ground too.
+ *    tier, so it must reach AA (>= 4.5:1) on every ground too. Since the
+ *    [S-themes-005] cure it holds on all seven graded grounds unexcluded,
+ *    --surface-3 included.
  *  - `--text-faint` is the dimmest hint/placeholder tier; it is AA-bound and
  *    asserted against the full graded+composited ground set, and it must stay
  *    strictly dimmer than `--text-subtle` or the tiers collapse into one.
  *    Where this palette's faint ink does not clear AA raw on a ground in the
- *    set, the pair is listed in STATED_NOT_PINNED below. The listing is never
- *    a claim that nothing renders it: a row is either a ground the ui does
- *    not paint that ink on, or the PAINTED command-palette placeholder pair
- *    (--text-faint on --surface-2, rendered by phlix-ui
- *    src/components/CommandPalette.vue) carried knowingly sub-AA at an
- *    owner-frozen value pending the owner-side token lift. Either class pins
- *    its measured sub-floor ratio as an exclusion, so a future value lift
- *    that makes it pass REDDENS the exclusion test and forces the carve-out
- *    to be retired instead of silently kept.
+ *    set, the pair is listed in STATED_NOT_PINNED below. Since the
+ *    [S-themes-005] value cure every remaining row is a ground the ui does
+ *    not paint that ink on: the formerly PAINTED command-palette placeholder
+ *    pair (--text-faint on --surface-2, rendered by phlix-ui
+ *    src/components/CommandPalette.vue) cleared AA when the faint ink was
+ *    lifted, and its carve-out retired into positive law. Each exclusion
+ *    pins its measured sub-floor ratio, so a future value lift that makes it
+ *    pass REDDENS the exclusion test and forces the carve-out to be retired
+ *    instead of silently kept.
  *  - The body ramp (`--text`, `--text-muted`) and the accent ramp used as
  *    foreground (`--accent`, `--accent-hover`, `--accent-active`) hold AA on
  *    every shipped ground — every ink the theme itself ships, asserted as
@@ -97,6 +104,15 @@ final class TokenContrastTest extends TestCase
     private const INPUT_SURFACE_ALPHA = 0.8;
 
     /**
+     * Stated separability bar between --accent-text and --text under the
+     * Viénot deuteranopia simulation: CIE76 deltaE in Lab (D65) >= 20
+     * [S-themes-005]. The retired #e8fff0 measured 2.19 against #e8f5ec —
+     * to a deuteranope the accent ink WAS the body ink, so the "accent"
+     * reading rested on hue alone; the shipped #84e8a0 measures 24.43.
+     */
+    private const ACCENT_TEXT_MIN_DEUTAN_DELTA_E = 20.0;
+
+    /**
      * Raw shipped token counts per theme id — the payload census.
      *
      * @var array<string, int>
@@ -108,13 +124,13 @@ final class TokenContrastTest extends TestCase
     /**
      * theme id => ground => ink => measured ratio. Every pair here is a
      * documented, pinned, DELIBERATE gap: the ink does not clear AA raw on
-     * that ground at the shipped values. These rows are NOT all unreachable
-     * pairs: the command-palette placeholder ink (--text-faint on
-     * --surface-2) IS painted today by phlix-ui
-     * src/components/CommandPalette.vue and is carried here KNOWINGLY
-     * SUB-AA at an owner-frozen value — debt pending the owner-side token
-     * lift, marked inline where a palette ships it. The remaining rows are
-     * grounds the ui does not paint that ink on.
+     * that ground at the shipped values, and every remaining row is a
+     * ground the ui does not paint that ink on. The former painted rows
+     * retired into positive law [S-themes-005]: the command-palette
+     * placeholder pair (--text-faint on --surface-2, rendered by phlix-ui
+     * src/components/CommandPalette.vue) and --text-subtle on --surface-3
+     * both clear AA at the lifted values, so their carve-outs are gone and
+     * the plain laws bind them.
      * testStatedNotPinnedExclusionsRemainBelowTheFloor reddens the moment
      * the arithmetic changes so the carve-out must be re-decided.
      *
@@ -122,10 +138,7 @@ final class TokenContrastTest extends TestCase
      */
     private const STATED_NOT_PINNED = [
         'jade' => [
-            # PAINTED cmdk-placeholder pair (phlix-ui CommandPalette.vue):
-            # knowingly sub-AA at an owner-frozen value — token lift pending.
-            '--surface-2' => ['--text-faint' => 4.23],
-            '--surface-3' => ['--text-faint' => 3.69, '--text-subtle' => 4.02],
+            '--surface-3' => ['--text-faint' => 4.02],
         ],
     ];
 
@@ -201,6 +214,38 @@ final class TokenContrastTest extends TestCase
                     )
                 );
             }
+        }
+    }
+
+    #[Test]
+    public function testAccentTextStaysSeparableFromBodyTextUnderDeuteranopia(): void
+    {
+        // [S-themes-005, findings themes-005/008/026] The pair contrast
+        // between --accent-text and --text was 1.069:1 at the retired value
+        // — no WCAG luminance floor can grade that gap, because the law is
+        // not about readability against the ground but about the two inks
+        // being DIFFERENT colours to colour-blind eyes (WCAG 1.4.1 forbids
+        // colour as the only carrier of the accent-vs-body distinction).
+        // The perceptual test: simulate Viénot/Brettel/Mollon (1999)
+        // deuteranopia on both inks and require CIE76 deltaE >= the stated
+        // bar. Red-first: the retired #e8fff0 measures 2.19 under this law.
+        foreach ($this->themeTokens() as $id => $tokens) {
+            $accentText = $tokens['--accent-text'];
+            $bodyText = $tokens['--text'];
+            $deltaE = $this->deuteranopiaDeltaE($accentText, $bodyText);
+            $this->assertGreaterThanOrEqual(
+                self::ACCENT_TEXT_MIN_DEUTAN_DELTA_E,
+                $deltaE,
+                sprintf(
+                    'Theme %s: --accent-text %s vs --text %s is deltaE %.2f under deuteranopia'
+                        . ' simulation — below the %.0f separability bar [S-themes-005]',
+                    $id,
+                    $accentText,
+                    $bodyText,
+                    $deltaE,
+                    self::ACCENT_TEXT_MIN_DEUTAN_DELTA_E
+                )
+            );
         }
     }
 
@@ -896,6 +941,77 @@ final class TokenContrastTest extends TestCase
     private function isStatedNotPinned(string $id, string $ground, string $inkKey): bool
     {
         return isset(self::STATED_NOT_PINNED[$id][$ground][$inkKey]);
+    }
+
+    /**
+     * sRGB gamma-removal for one 0-255 channel — the same WCAG 1.4.3
+     * transfer the luminance law applies, factored out for the colour-
+     * simulation helpers below.
+     *
+     * @param int $channel
+     */
+    private function linearizeChannel(int $channel): float
+    {
+        $srgb = $channel / 255;
+
+        return $srgb <= 0.04045 ? $srgb / 12.92 : (($srgb + 0.055) / 1.055) ** 2.4;
+    }
+
+    /**
+     * CIE Lab (D65) coordinates of a #rrggbb hex as seen under the
+     * Viénot/Brettel/Mollon (1999) deuteranopia simulation: linear sRGB,
+     * the deutan confusion-coefficient matrix, XYZ, then the Lab
+     * transform. [S-themes-005]
+     *
+     * @param string $hex
+     * @return array{float, float, float}
+     */
+    private function deuteranopiaLab(string $hex): array
+    {
+        [$r, $g, $b] = array_map(
+            fn (int $channel): float => $this->linearizeChannel($channel),
+            $this->parseHex($hex)
+        );
+
+        $sim = [
+            0.625 * $r + 0.7 * $g - 0.325 * $b,
+            0.7 * $r + 0.3 * $g,
+            0.3 * $g + 0.7 * $b,
+        ];
+
+        $xyz = [
+            0.4124564 * $sim[0] + 0.3575761 * $sim[1] + 0.1804375 * $sim[2],
+            0.2126729 * $sim[0] + 0.7151522 * $sim[1] + 0.0721750 * $sim[2],
+            0.0193339 * $sim[0] + 0.1191920 * $sim[1] + 0.9503041 * $sim[2],
+        ];
+
+        $white = [0.95047, 1.0, 1.08883];
+        $f = array_map(
+            static function (float $t): float {
+                return $t > 0.008856451679 ? $t ** (1 / 3) : $t / 0.12841854934 + 4 / 29;
+            },
+            [$xyz[0] / $white[0], $xyz[1] / $white[1], $xyz[2] / $white[2]]
+        );
+
+        return [116 * $f[1] - 16, 500 * ($f[0] - $f[1]), 200 * ($f[1] - $f[2])];
+    }
+
+    /**
+     * CIE76 colour distance between two hexes as simulated for a
+     * deuteranope — the metric the --accent-text/--text separability bar
+     * is stated in [S-themes-005].
+     *
+     * @param string $hexA
+     * @param string $hexB
+     */
+    private function deuteranopiaDeltaE(string $hexA, string $hexB): float
+    {
+        $labA = $this->deuteranopiaLab($hexA);
+        $labB = $this->deuteranopiaLab($hexB);
+
+        return sqrt(
+            ($labA[0] - $labB[0]) ** 2 + ($labA[1] - $labB[1]) ** 2 + ($labA[2] - $labB[2]) ** 2
+        );
     }
 
     /**

@@ -91,15 +91,26 @@ final class JadePlugin implements LifecycleInterface, ThemeSourceInterface
                 'tokens' => [
                     // Accent ramp — jade green tones. NOTE the two ink roles
                     // are opposites: --accent-text is the accent as FOREGROUND
-                    // text on the surface stack (light ink, AA-pinned by
+                    // text on the surface stack (AA-pinned by
                     // tests/TokenContrastTest.php); --text-on-accent is the
                     // dark ink drawn ON --accent fills. Not interchangeable.
+                    // --accent-text cure [S-themes-005]: the retired near-
+                    // white #e8fff0 sat 1.069:1 from --text #e8f5ec with a
+                    // deuteranopia-simulated CIE76 deltaE of 2.19 — for a
+                    // deuteranope the accent ink WAS the body ink, so the
+                    // "accent" reading rested on hue alone (WCAG 1.4.1).
+                    // #84e8a0 is jade green as ink: deltaE 24.43 from --text
+                    // under the Viénot deutan simulation (stated bar >= 20,
+                    // pinned by TokenContrastTest::
+                    // testAccentTextStaysSeparableFromBodyTextUnderDeuteranopia)
+                    // while holding AA >= 4.5:1 on every graded ground —
+                    // 10.04:1 on the tightest (--surface-3), 18.99:1 on --bg.
                     '--accent' => '#50c878',
                     '--accent-hover' => '#6ee89a',
                     '--accent-active' => '#3da85e',
                     '--accent-soft' => 'rgba(80, 200, 120, 0.15)',
                     '--accent-ring' => 'rgba(110, 232, 154, 0.55)',
-                    '--accent-text' => '#e8fff0',
+                    '--accent-text' => '#84e8a0',
 
                     // Semantic status colors. The inherited midnight
                     // --success (#61c073, phlix-tokens src/css/colors.css,
@@ -162,11 +173,26 @@ final class JadePlugin implements LifecycleInterface, ThemeSourceInterface
                     '--surface-glass' => 'rgba(10, 20, 16, 0.65)',
                     '--surface-glass-strong' => 'rgba(5, 10, 7, 0.82)',
 
-                    // Text ramp.
+                    // Text ramp. Cure [S-themes-005]: --text-subtle was
+                    // #708a7c, 4.02:1 on --surface-3 — below the 4.5:1 AA
+                    // floor on the highest-elevation ground, carved out as
+                    // stated-not-pinned instead of fixed. #7d978a measures
+                    // 4.77:1 on --surface-3 and >= 5.95:1 on every other
+                    // graded ground. --text-faint inherits the retired
+                    // subtle hex #708a7c: 4.60:1 on --surface-2 — the
+                    // painted command-palette placeholder seat (phlix-ui
+                    // src/components/CommandPalette.vue), formerly a
+                    // knowingly sub-AA exclusion at 4.23 — and it stays
+                    // strictly dimmer than the new subtle on every ground
+                    // (Y 0.2308 vs 0.2833), so the faint < subtle ramp is
+                    // lifted, not flattened. Faint's only sub-AA pair left
+                    // is --surface-3 (4.02:1), a ground the ui does not
+                    // paint faint ink on — the sole remaining
+                    // STATED_NOT_PINNED row.
                     '--text' => '#e8f5ec',
                     '--text-muted' => '#9ab8a8',
-                    '--text-subtle' => '#708a7c',
-                    '--text-faint' => '#6a8473',
+                    '--text-subtle' => '#7d978a',
+                    '--text-faint' => '#708a7c',
                     '--text-on-accent' => '#050a07',
 
                     // Borders — jade-tinted hairlines; boundary law carried by the

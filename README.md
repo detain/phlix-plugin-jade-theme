@@ -17,8 +17,8 @@ A deep emerald UI theme for Phlix with luminous jade accent tones.
 | **Surface Glass Strong** | `rgba(5, 10, 7, 0.82)` | Opaque-tier glass: mini-player dock, auth card, player overlay panels |
 | **Text** | `#e8f5ec` | Primary text color |
 | **Text Muted** | `#9ab8a8` | Secondary/muted text |
-| **Text Subtle** | `#708a7c` | Tertiary/subtle text (AA ≥4.5:1 on bg/surface/surface-2 and the 80% input composite — the graded set pinned by `TokenContrastTest`; `--surface-3` carries no subtle text) |
-| **Text Faint** | `#6a8473` | Faintest text tier; auth-form placeholder (AA ≥4.5:1 on its grounds) |
+| **Text Subtle** | `#7d978a` | Tertiary/subtle text (AA ≥4.5:1 on all seven graded grounds pinned by `TokenContrastTest`, `--surface-3` included at 4.77:1 — the [S-themes-005] cure lifted it off the retired `#708a7c`, which sat 4.02:1 there) |
+| **Text Faint** | `#708a7c` | Faintest text tier; auth-form placeholder (inherits the retired subtle hex — AA ≥4.5:1 on every ground the ui paints it on, the command-palette `--surface-2` placeholder seat included at 4.60:1; strictly dimmer than `--text-subtle`, and its one sub-AA pair — `--surface-3` at 4.02:1 — is a ground the ui does not paint faint ink on, pinned as the sole `STATED_NOT_PINNED` exclusion) |
 | **Border** | `#1e2e28` | Default border color |
 | **Border Subtle** | `#141e1a` | Subtle divider lines |
 | **Border Strong** | `#2d4238` | Emphasized borders |
@@ -61,7 +61,7 @@ either way.
 | **Accent Active** | `#3da85e` | Active/pressed state |
 | **Accent Soft** | `rgba(80, 200, 120, 0.15)` | Soft background fills |
 | **Accent Ring** | `rgba(110, 232, 154, 0.55)` | Focus ring color (composites ≥3:1 on every ground) |
-| **Accent Text** | `#e8fff0` | Accent-colored foreground text and icons on bg/surfaces (the accent as ink) |
+| **Accent Text** | `#84e8a0` | Accent-colored foreground text and icons on bg/surfaces (the accent as ink — AA ≥4.5:1 on every graded ground, ≥10.0:1 even on `--surface-3`, and ≥20 CIE76 deltaE from `--text` under deuteranopia simulation [S-themes-005]; the retired `#e8fff0` sat 1.069:1 / deltaE 2.2 from body text — unreadably close as a colour cue) |
 | **Text on Accent** | `#050a07` | Dark ink drawn on accent fills (buttons, badges) |
 
 ### Semantic Status Colors
