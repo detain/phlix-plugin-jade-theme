@@ -466,7 +466,7 @@ final class SecurityAuditCheckTest extends TestCase
     /**
      * The exact 2026-08-06 finding, replayed against a synthetic lock pinning
      * squizlabs/php_codesniffer at an affected version (this repo's real
-     * committed lock carries 3.13.6 in require-dev). Plant an advisory that names
+     * committed lock carries 4.0.4 in require-dev). Plant an advisory that names
      * it at that version and the gate must go RED with the CVE verbatim; remove
      * the advisory and the same lock goes GREEN.
      */
